@@ -1,123 +1,986 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Games</title> <!-- change this to the title of the tab you want -->
-    <link rel="icon" href="favicon.ico" type="image/x-icon">
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-            background-color: #6a4c9c;
-            color: white;
-        }
-        header {
-            background-color: #5e3b8f;
-            color: white;
-            padding: 20px 30px;
-            display: flex;
-            justify-content: flex-end;
-        }
-        header button {
-            background-color: #7f5f9f;
-            border: none;
-            padding: 10px 20px;
-            color: white;
-            font-size: 18px;
-            cursor: pointer;
-            border-radius: 5px;
-            margin-left: 20px;
-        }
-        header button:hover {
-            background-color: #9b6fcf;
-        }
-        .section {
-            padding: 40px;
-            text-align: center;
-            background-color: #7f5f9f;
-        }
-        .game-card {
-            display: inline-block;
-            width: 200px;
-            height: 250px;
-            background-color: #8e6ba7;
-            margin: 15px;
-            border-radius: 10px;
-            cursor: pointer;
-            color: white;
-            text-align: center;
-        }
-        .game-card img {
-            width: 100%;
-            height: 160px;
-            border-radius: 10px 10px 0 0;
-        }
-        .game-card h3 {
-            margin-top: 10px;
-        }
-        footer {
-            background-color: #5e3b8f;
-            color: white;
-            text-align: center;
-            padding: 20px 0;
-        }
-        iframe.fullscreen {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            border: none;
-            z-index: 1000;
-        }
-    </style>
-    <script>
-        function openFullscreen(url) {
-            const iframe = document.createElement('iframe');
-            iframe.src = url;
-            iframe.className = 'fullscreen';
-            iframe.setAttribute('allowfullscreen', '');
-            document.body.appendChild(iframe);
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neon Arcade</title>
+<link rel="icon" id="fav" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307070d'/%3E%3Cpath d='M16 44V20l16 14 16-14v24' fill='none' stroke='%2322e4ff' stroke-width='6' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#07070d; --panel:#0f1019; --panel2:#151726; --line:#23253a; --text:#ecedf6; --mute:#8b8da9;
+  --cyan:#22e4ff; --mag:#ff3fa4; --amber:#ffb020; --lime:#a4ff3a;
+  --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);
+  background-image:
+    radial-gradient(900px 500px at 10% -10%,rgba(34,228,255,.12),transparent 60%),
+    radial-gradient(800px 500px at 100% 0%,rgba(255,63,164,.12),transparent 60%),
+    linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+  background-size:auto,auto,40px 40px,40px 40px;background-attachment:fixed}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
 
-            iframe.onclick = () => {
-                iframe.remove(); // closes the iframe once you click (remove this if not wanted)
-            };
-        }
-    </script>
+/* header */
+header.top{position:sticky;top:0;z-index:20;backdrop-filter:blur(12px);background:rgba(7,7,13,.72);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:16px;height:68px}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-weight:800;letter-spacing:.18em;font-size:15px;text-transform:uppercase;white-space:nowrap}
+.logo b{color:var(--cyan);text-shadow:0 0 12px rgba(34,228,255,.7)}
+.logo svg{filter:drop-shadow(0 0 6px rgba(34,228,255,.6))}
+.search{flex:1;max-width:420px;margin-left:auto;position:relative}
+.search input{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 14px 11px 38px;color:var(--text);font:inherit;outline:none;transition:border .2s,box-shadow .2s}
+.search input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,228,255,.15)}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);opacity:.5}
+.icon-btn{display:inline-flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px;transition:border .2s,background .2s;white-space:nowrap;text-decoration:none;color:var(--text)}
+.icon-btn:hover{border-color:var(--cyan);background:var(--panel2)}
+
+/* hero */
+.hero{padding:56px 0 28px}
+.hero h1{font-family:var(--mono);font-size:clamp(34px,6vw,64px);line-height:1;margin:0;letter-spacing:-.02em;text-transform:uppercase}
+.hero h1 span{background:linear-gradient(90deg,var(--cyan),var(--mag));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mute);max-width:560px;font-size:17px;line-height:1.55;margin:16px 0 0}
+.hero .keys{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;font-size:13px;color:var(--mute)}
+kbd{font-family:var(--mono);background:var(--panel2);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:2px 7px;color:var(--text);font-size:12px}
+
+/* filters */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 22px}
+.chip{background:transparent;border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:13px;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);transition:all .2s}
+.chip:hover{color:var(--text);border-color:#3a3d5a}
+.chip.on{color:#05050a;background:var(--cyan);border-color:var(--cyan);box-shadow:0 0 18px rgba(34,228,255,.35)}
+
+/* grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px;padding-bottom:60px}
+.card{--c:var(--cyan);position:relative;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;transition:transform .25s,border-color .25s,box-shadow .25s;text-align:left;padding:0;display:flex;flex-direction:column}
+.card:hover,.card:focus-visible{transform:translateY(-4px);border-color:var(--c);box-shadow:0 12px 40px -12px var(--c);outline:none}
+.thumb{aspect-ratio:16/10;background:#05050a;position:relative;overflow:hidden}
+.thumb svg{width:100%;height:100%;display:block;transition:transform .4s}
+.card:hover .thumb svg{transform:scale(1.05)}
+.card .body{padding:16px 16px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card h3{margin:0;font-family:var(--mono);font-size:17px;letter-spacing:.04em;text-transform:uppercase}
+.card p{margin:0;color:var(--mute);font-size:14px;line-height:1.45}
+.meta{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:8px;font-size:12px;font-family:var(--mono)}
+.tag{color:var(--c);border:1px solid color-mix(in srgb,var(--c) 40%,transparent);padding:3px 8px;border-radius:6px;text-transform:uppercase;letter-spacing:.08em}
+.best{color:var(--mute)}.best b{color:var(--text)}
+.play{position:absolute;top:12px;right:12px;background:var(--c);color:#05050a;font-family:var(--mono);font-weight:800;font-size:12px;letter-spacing:.1em;padding:6px 10px;border-radius:8px;opacity:0;transform:translateY(-6px);transition:all .25s}
+.card:hover .play{opacity:1;transform:none}
+.empty{grid-column:1/-1;text-align:center;color:var(--mute);padding:60px 0;font-family:var(--mono)}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px;padding:22px 0}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+
+/* theater */
+#player{position:fixed;inset:0;z-index:50;background:rgba(4,4,8,.96);display:none;flex-direction:column}
+#player.open{display:flex}
+.pbar{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line);background:var(--panel)}
+.pbar h2{margin:0 8px 0 4px;font-family:var(--mono);font-size:16px;letter-spacing:.08em;text-transform:uppercase}
+.pbar .sp{flex:1}
+.stat{font-family:var(--mono);font-size:13px;color:var(--mute);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-width:92px}
+.stat b{color:var(--text);font-size:15px;margin-left:6px}
+.stage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;padding:18px;min-height:0}
+.stage .game{width:100%;height:100%;display:flex;align-items:center;justify-content:center;min-height:0}
+.stage canvas{width:100%;height:100%;object-fit:contain;display:block;touch-action:none;image-rendering:auto}
+.hint{text-align:center;color:var(--mute);font-size:13px;padding:0 0 14px;font-family:var(--mono)}
+.msg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(4,4,8,.6);backdrop-filter:blur(3px)}
+.msg.show{display:flex}
+.msg .box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:28px 34px;text-align:center;min-width:260px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.msg h3{font-family:var(--mono);font-size:26px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.06em;color:var(--mag);text-shadow:0 0 16px rgba(255,63,164,.5)}
+.msg p{margin:4px 0;color:var(--mute);font-family:var(--mono)}
+.msg p b{color:var(--text)}
+.msg .new{color:var(--amber)}
+.btn{background:var(--cyan);color:#05050a;border:0;border-radius:10px;padding:12px 22px;font-family:var(--mono);font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-top:16px}
+.btn:hover{filter:brightness(1.1)}
+
+/* merge game */
+.mg{display:flex;flex-direction:column;align-items:center;gap:14px;touch-action:none;user-select:none}
+.mg-board{--s:min(78vmin,460px);width:var(--s);height:var(--s);background:#0b0c15;border:1px solid var(--line);border-radius:14px;padding:calc(var(--s)*.025);display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--s)*.025);box-shadow:0 0 50px -20px var(--lime) inset}
+.mg-cell{background:#141625;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:800;font-size:calc(var(--s)*.085);color:#05050a;position:relative}
+.mg-cell[data-v]{animation:none}
+.mg-cell.n{animation:pop .18s ease-out}
+.mg-cell.m{animation:bump .2s ease-out}
+@keyframes pop{from{transform:scale(.3);opacity:.2}to{transform:scale(1);opacity:1}}
+@keyframes bump{50%{transform:scale(1.14)}}
+.mg-toast{font-family:var(--mono);color:var(--lime);min-height:20px;font-size:14px}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:20px}
+.modal.open{display:flex}
+.modal .panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;width:min(520px,100%);padding:26px;max-height:90vh;overflow:auto}
+.modal h2{margin:0 0 4px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em;font-size:18px}
+.modal .sub{color:var(--mute);font-size:14px;margin:0 0 18px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:14px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;transition:border .2s}
+.opt:hover{border-color:#3a3d5a}
+.opt.on{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,228,255,.12)}
+.opt img{width:28px;height:28px}
+.opt small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.row{display:flex;gap:10px;align-items:center;margin-top:12px}
+.row input{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--text);font:inherit;outline:none}
+.row input:focus{border-color:var(--cyan)}
+.sect{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.sect h4{margin:0 0 10px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.1em;font-size:12px;color:var(--mute)}
+.ghost{background:transparent;border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px}
+.ghost:hover{border-color:var(--mag);color:var(--mag)}
+
+/* panic overlay (fake docs) */
+#panic{position:fixed;inset:0;z-index:99999;background:#f9fbfd;color:#202124;display:none;flex-direction:column;font-family:Arial,Helvetica,sans-serif}
+#panic.on{display:flex}
+.gd-top{background:#f9fbfd;padding:8px 16px 0;display:flex;gap:12px;align-items:flex-start}
+.gd-top .t{font-size:18px;color:#1f1f1f;margin-top:2px}
+.gd-menu{display:flex;gap:14px;font-size:14px;color:#444746;margin-top:4px}
+.gd-share{margin-left:auto;background:#c2e7ff;color:#001d35;border-radius:20px;padding:9px 20px;font-size:14px;font-weight:600;align-self:center}
+.gd-avatar{width:32px;height:32px;border-radius:50%;background:#7b5ea7;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;align-self:center}
+.gd-tools{margin:8px 16px;background:#edf2fa;border-radius:24px;height:40px;display:flex;align-items:center;gap:16px;padding:0 18px;font-size:13px;color:#444746}
+.gd-tools span{opacity:.85}
+.gd-tools .div{width:1px;height:20px;background:#c7c7c7}
+.gd-canvas{flex:1;overflow-y:auto;background:#f9fbfd;padding:12px 0 60px}
+.gd-page{background:#fff;width:min(816px,94vw);margin:0 auto;padding:72px 84px;box-shadow:0 1px 3px rgba(60,64,67,.15),0 1px 2px rgba(60,64,67,.3);font-size:14.6px;line-height:1.55}
+.gd-page h1{font-size:26px;font-weight:400;margin:0 0 6px}
+.gd-page .subt{color:#5f6368;margin:0 0 22px;font-size:15px}
+.gd-page h2{font-size:18px;font-weight:400;color:#1a73e8;margin:26px 0 6px}
+.gd-page h3{font-size:15px;margin:18px 0 4px}
+.gd-page table{border-collapse:collapse;width:100%;margin:10px 0}
+.gd-page td,.gd-page th{border:1px solid #bdc1c6;padding:6px 9px;text-align:left;vertical-align:top}
+.gd-page th{background:#f1f3f4}
+.gd-page ul{padding-left:24px;margin:6px 0}
+@media (max-width:720px){
+  header.top .wrap{flex-wrap:wrap;height:auto;padding:12px 16px}
+  .search{order:3;max-width:none;flex-basis:100%}
+  .hide-sm{display:none}
+  .pbar{flex-wrap:wrap}
+  .gd-page{padding:36px 24px}
+  .gd-menu,.gd-tools{display:none}
+}
+</style>
 </head>
 <body>
-    <header>
-        <button onclick="location.href='index.html'">Games</button>
-        <button onclick="location.href='apps.html'">Apps</button>
-    </header>
-    <div class="section">
-        <h2>Games</h2> <!-- change this to what you want above ur games -->
-        <div class="game-card" onclick="openFullscreen('https://krunker.io/')"> 
-            <img src="https://via.placeholder.com/200x160" alt="Krunker.io">
-            <h3>Krunker.io</h3>
-        </div>
-        <div class="game-card" onclick="openFullscreen('https://agar.io/')">
-            <img src="https://via.placeholder.com/200x160" alt="Agar.io">
-            <h3>Agar.io</h3>
-        </div>
-        <div class="game-card" onclick="openFullscreen('https://slither.io/')">
-            <img src="https://via.placeholder.com/200x160" alt="Slither.io">
-            <h3>Slither.io</h3>
-        </div>
-        <div class="game-card" onclick="openFullscreen('https://shellshock.io/')">
-            <img src="https://via.placeholder.com/200x160" alt="Shell Shockers">
-            <h3>Shell Shockers</h3>
-        </div>
-        <div class="game-card" onclick="openFullscreen('https://diep.io/')">
-            <img src="https://via.placeholder.com/200x160" alt="Diep.io">
-            <h3>Diep.io</h3>
-            <!-- copy one of these to add new games, change link to wanted game, and img to a links favicon (icon on the tab) the alt will just show the text if img doesnt work (change the text to work as well) -->
-        </div>
+
+<header class="top">
+  <div class="wrap">
+    <div class="logo">
+      <svg width="26" height="26" viewBox="0 0 64 64"><path d="M14 46V18l18 16 18-16v28" fill="none" stroke="#22e4ff" stroke-width="6" stroke-linejoin="round"/></svg>
+      Neon<b>Arcade</b>
     </div>
-    <footer>
-        <p>&copy; 2024 insert website name here</p> 
-    </footer>
-</body> 
+    <label class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="q" type="search" placeholder="Search games…" autocomplete="off" aria-label="Search games">
+    </label>
+    <a class="icon-btn hide-sm" href="apps.html">Apps</a>
+    <button class="icon-btn" id="openSettings" aria-label="Tab cloak settings">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18M3 7v11a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7M3 7l2-3h14l2 3"/></svg>
+      <span class="hide-sm">Tab Cloak</span>
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Insert coin.<br><span>Play anywhere.</span></h1>
+    <p>Four handcrafted mini-games built from pure code: no downloads, no plugins, no external assets. Your high scores are saved on this device.</p>
+    <div class="keys"><span>Panic: <kbd>~</kbd> or <kbd>Esc</kbd></span><span>·</span><span>Fullscreen: <kbd>F</kbd></span><span>·</span><span>Restart: <kbd>R</kbd></span></div>
+  </section>
+  <nav class="filters" id="filters"></nav>
+  <section class="grid" id="grid"></section>
+</main>
+
+<footer><div class="wrap"><span>© Neon Arcade · Everything runs in your browser</span><span id="totalBest"></span></div></footer>
+
+<!-- Theater player -->
+<div id="player" role="dialog" aria-modal="true" aria-label="Game player">
+  <div class="pbar">
+    <button class="icon-btn" id="pBack" aria-label="Back to games">← Back</button>
+    <h2 id="pTitle">Game</h2>
+    <div class="sp"></div>
+    <div class="stat">SCORE<b id="pScore">0</b></div>
+    <div class="stat">BEST<b id="pBest">0</b></div>
+    <button class="icon-btn" id="pMute" aria-label="Toggle sound">🔊</button>
+    <button class="icon-btn" id="pRestart">↻ Restart</button>
+    <button class="icon-btn" id="pFull">⛶ Fullscreen</button>
+  </div>
+  <div class="stage" id="stage">
+    <div class="game" id="gameRoot"></div>
+    <div class="msg" id="pMsg"><div class="box">
+      <h3>Game Over</h3>
+      <p>Score <b id="mScore">0</b></p>
+      <p>Best <b id="mBest">0</b></p>
+      <p class="new" id="mNew" hidden>★ New high score!</p>
+      <button class="btn" id="mAgain">Play again</button>
+    </div></div>
+  </div>
+  <div class="hint" id="pHint"></div>
+</div>
+
+<!-- Settings -->
+<div class="modal" id="settings">
+  <div class="panel">
+    <h2>Tab Cloak</h2>
+    <p class="sub">Disguise this tab's title and icon. Saved for next time.</p>
+    <div class="opts" id="cloakOpts"></div>
+    <div class="row"><input id="customTitle" placeholder="Custom tab title (optional)" maxlength="60"><button class="ghost" id="applyTitle">Apply</button></div>
+    <div class="sect">
+      <h4>Panic key</h4>
+      <p class="sub" style="margin:0">Press <kbd>~</kbd> or <kbd>Esc</kbd> any time to swap the screen for an AP World History study guide and pause the game. Press again to come back.</p>
+    </div>
+    <div class="sect">
+      <h4>Data</h4>
+      <div class="row" style="margin:0"><button class="ghost" id="muteBtn"></button><button class="ghost" id="resetScores">Reset high scores</button></div>
+    </div>
+    <div style="text-align:right"><button class="btn" id="closeSettings">Done</button></div>
+  </div>
+</div>
+
+<!-- Panic overlay -->
+<div id="panic" aria-hidden="true">
+  <div class="gd-top">
+    <svg width="28" height="38" viewBox="0 0 28 38"><path d="M0 3a3 3 0 0 1 3-3h15l10 10v25a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3z" fill="#4285f4"/><path d="M18 0l10 10h-7a3 3 0 0 1-3-3z" fill="#a1c2fa"/><path d="M6 18h16M6 23h16M6 28h11" stroke="#fff" stroke-width="2.4"/></svg>
+    <div>
+      <div class="t">AP World History – Unit 4 Study Guide</div>
+      <div class="gd-menu"><span>File</span><span>Edit</span><span>View</span><span>Insert</span><span>Format</span><span>Tools</span><span>Extensions</span><span>Help</span></div>
+    </div>
+    <div class="gd-share">Share</div>
+    <div class="gd-avatar">S</div>
+  </div>
+  <div class="gd-tools"><span>↶ ↷ 🖨</span><span>100%</span><div class="div"></div><span>Normal text ▾</span><div class="div"></div><span>Arial ▾</span><div class="div"></div><span>− 11 +</span><div class="div"></div><span><b>B</b> <i>I</i> <u>U</u> A</span><div class="div"></div><span>☰ ⋮</span></div>
+  <div class="gd-canvas">
+    <div class="gd-page">
+      <h1>Unit 4: Transoceanic Interconnections</h1>
+      <p class="subt">c. 1450 – 1750 · AP World History: Modern · Review notes</p>
+
+      <h2>4.1 Technological Innovations</h2>
+      <p>Knowledge, scientific learning, and technology from the Classical, Islamic, and Asian worlds spread, facilitating European maritime exploration.</p>
+      <ul>
+        <li><b>Astrolabe</b> – measured latitude using the angle of the sun or stars (refined by Islamic scholars).</li>
+        <li><b>Magnetic compass</b> – originated in Song China; allowed navigation without visible landmarks.</li>
+        <li><b>Lateen sail</b> – triangular sail from the Indian Ocean; allowed sailing against the wind.</li>
+        <li><b>Caravel / carrack</b> – Portuguese ship designs combining square and lateen rigging with a sternpost rudder.</li>
+        <li><b>Improved cartography</b> – portolan charts and the Mercator projection (1569).</li>
+      </ul>
+
+      <h2>4.2 Exploration: Causes and Events</h2>
+      <p>New state-sponsored voyages were motivated by the desire for wealth, the spread of Christianity, and competition with rival states ("Gold, God, and Glory").</p>
+      <table>
+        <tr><th>Explorer</th><th>Sponsor</th><th>Date</th><th>Significance</th></tr>
+        <tr><td>Prince Henry "the Navigator"</td><td>Portugal</td><td>1418–1460</td><td>Funded navigation school; exploration of West African coast</td></tr>
+        <tr><td>Bartolomeu Dias</td><td>Portugal</td><td>1488</td><td>Rounded the Cape of Good Hope</td></tr>
+        <tr><td>Christopher Columbus</td><td>Spain</td><td>1492</td><td>Reached the Caribbean; began sustained contact with the Americas</td></tr>
+        <tr><td>Vasco da Gama</td><td>Portugal</td><td>1498</td><td>First direct sea route from Europe to India</td></tr>
+        <tr><td>Ferdinand Magellan</td><td>Spain</td><td>1519–1522</td><td>First circumnavigation (completed by Elcano)</td></tr>
+      </table>
+
+      <h2>4.3 Columbian Exchange</h2>
+      <p>New connections between the Eastern and Western Hemispheres resulted in the exchange of plants, animals, diseases, and people.</p>
+      <ul>
+        <li><b>To the Americas:</b> horses, pigs, cattle, wheat, rice, sugarcane, coffee, smallpox, measles, malaria.</li>
+        <li><b>To Afro-Eurasia:</b> potatoes, maize, tomatoes, cassava, cacao, tobacco, chili peppers.</li>
+        <li><b>Effects:</b> Indigenous populations declined by as much as 90% from disease; American crops contributed to population growth in Europe, Africa, and China.</li>
+      </ul>
+
+      <h2>4.4 Maritime Empires Established</h2>
+      <h3>Trading-post empires</h3>
+      <p>Portugal built a network of fortified trading posts (Goa, Malacca, Macau, Elmina) rather than conquering large territories. The Dutch (VOC, 1602) and English (EIC, 1600) East India Companies were joint-stock companies granted monopolies by their states.</p>
+      <h3>Land-based colonies</h3>
+      <p>Spain conquered the Aztec (Cortés, 1521) and Inca (Pizarro, 1532) empires. Silver from Potosí and Zacatecas flowed to Spain and, via the Manila galleons, to Ming China, which demanded silver for taxes.</p>
+
+      <h2>4.5 Labor Systems</h2>
+      <ul>
+        <li><b>Encomienda</b> – Spanish colonists granted the right to demand labor and tribute from Indigenous people.</li>
+        <li><b>Hacienda</b> – large landed estates producing food and livestock for the colony.</li>
+        <li><b>Mit'a</b> – Inca rotational labor system adapted by the Spanish for silver mines.</li>
+        <li><b>Chattel slavery</b> – the Atlantic slave trade forcibly moved roughly 12 million Africans to the Americas, mostly to sugar plantations in Brazil and the Caribbean.</li>
+      </ul>
+
+      <h2>4.6 Resistance and Change</h2>
+      <ul>
+        <li><b>Pueblo Revolt (1680)</b> – Indigenous people in New Mexico temporarily expelled the Spanish.</li>
+        <li><b>Maroon communities</b> – escaped enslaved people formed independent settlements (e.g., Palmares in Brazil).</li>
+        <li><b>Casta system</b> – racial hierarchy in Spanish America: peninsulares, creoles, mestizos, mulattoes, Indigenous people, Africans.</li>
+      </ul>
+
+      <h2>Practice question</h2>
+      <p>Explain ONE way the Columbian Exchange affected the population of Afro-Eurasia between 1450 and 1750. <i>(Hint: think about caloric value of American crops.)</i></p>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+"use strict";
+
+/* ---------- utils ---------- */
+const $ = s => document.querySelector(s);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+const rand = n => Math.floor(Math.random() * n);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/* ---------- audio ---------- */
+let actx = null;
+let muted = store.get("arcade.muted", false);
+function tone(f, d = .08, type = "square", v = .05, slide = 0, delay = 0) {
+  if (muted) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+    const t = actx.currentTime + delay;
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f + slide), t + d);
+    g.gain.setValueAtTime(v, t);
+    g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(actx.destination);
+    o.start(t); o.stop(t + d + .02);
+  } catch {}
+}
+const sfx = {
+  eat:   () => tone(620, .09, "square", .05, 420),
+  bounce:() => tone(300, .05, "square", .04),
+  brick: () => tone(760 + rand(200), .06, "triangle", .06),
+  die:   () => tone(260, .45, "sawtooth", .06, -200),
+  flap:  () => tone(420, .08, "triangle", .05, 260),
+  point: () => { tone(880, .07, "sine", .05); tone(1320, .09, "sine", .05, 0, .07); },
+  merge: () => tone(440, .08, "sine", .06, 330),
+  move:  () => tone(180, .04, "triangle", .03),
+  win:   () => [523, 659, 784, 1046].forEach((f, i) => tone(f, .14, "square", .05, 0, i * .1)),
+  life:  () => tone(200, .25, "square", .05, -100)
+};
+
+/* ---------- high scores ---------- */
+const hsKey = id => "arcade.hs." + id;
+const getBest = id => store.get(hsKey(id), 0);
+
+/* ---------- canvas helper ---------- */
+function makeCanvas(root, W, H) {
+  const c = document.createElement("canvas");
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  c.width = W * dpr; c.height = H * dpr;
+  const ctx = c.getContext("2d");
+  ctx.scale(dpr, dpr);
+  root.appendChild(c);
+  function toLocal(e) {
+    const r = c.getBoundingClientRect();
+    const s = Math.min(r.width / W, r.height / H);
+    const ox = (r.width - W * s) / 2, oy = (r.height - H * s) / 2;
+    return { x: (e.clientX - r.left - ox) / s, y: (e.clientY - r.top - oy) / s };
+  }
+  return { c, ctx, W, H, toLocal };
+}
+function loop(api, update, draw) {
+  let last = performance.now(), id = 0, alive = true;
+  function f(t) {
+    if (!alive) return;
+    const dt = Math.min((t - last) / 1000, .05); last = t;
+    if (!api.paused()) update(dt);
+    draw();
+    id = requestAnimationFrame(f);
+  }
+  id = requestAnimationFrame(f);
+  return () => { alive = false; cancelAnimationFrame(id); };
+}
+function onSwipe(api, el, cb) {
+  let sx = 0, sy = 0, active = false;
+  api.listen(el, "pointerdown", e => { sx = e.clientX; sy = e.clientY; active = true; });
+  api.listen(el, "pointerup", e => {
+    if (!active) return; active = false;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+    if (Math.abs(dx) > Math.abs(dy)) cb(dx > 0 ? "right" : "left"); else cb(dy > 0 ? "down" : "up");
+  });
+}
+const DIRS = { ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down", ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right" };
+function centerText(ctx, W, y, text, size, color, font = "800") {
+  ctx.fillStyle = color; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = `${font} ${size}px ui-monospace, Menlo, Consolas, monospace`;
+  ctx.fillText(text, W / 2, y);
+}
+
+/* =========================================================
+   GAME 1: NEON SNAKE
+   ========================================================= */
+function neonSnake(root, api) {
+  const { c, ctx, W, H } = makeCanvas(root, 480, 480);
+  const N = 20, S = W / N;
+  let snake, dir, queue, food, score, state, acc, step, t = 0;
+
+  function reset() {
+    snake = [{ x: 9, y: 10 }, { x: 8, y: 10 }, { x: 7, y: 10 }];
+    dir = { x: 1, y: 0 }; queue = []; score = 0; state = "ready"; acc = 0; step = .12;
+    placeFood(); api.setScore(0);
+  }
+  function placeFood() {
+    const free = [];
+    for (let x = 0; x < N; x++) for (let y = 0; y < N; y++)
+      if (!snake.some(s => s.x === x && s.y === y)) free.push({ x, y });
+    food = free.length ? free[rand(free.length)] : null;
+  }
+  const V = { up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 } };
+  function turn(name) {
+    if (state === "over") return;
+    const v = V[name];
+    const last = queue.length ? queue[queue.length - 1] : dir;
+    if (state === "ready") state = "play";
+    if ((last.x === -v.x && last.y === -v.y) || (last.x === v.x && last.y === v.y)) return;
+    if (queue.length < 3) queue.push(v);
+  }
+  function tick() {
+    if (queue.length) dir = queue.shift();
+    const h = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+    const eating = food && h.x === food.x && h.y === food.y;
+    const body = eating ? snake : snake.slice(0, -1);
+    if (h.x < 0 || h.y < 0 || h.x >= N || h.y >= N || body.some(s => s.x === h.x && s.y === h.y)) {
+      state = "over"; sfx.die(); api.over(score); return;
+    }
+    snake.unshift(h);
+    if (eating) {
+      score += 10; api.setScore(score); sfx.eat();
+      step = Math.max(.055, step - .003);
+      placeFood();
+      if (!food) { state = "over"; sfx.win(); api.over(score); }
+    } else snake.pop();
+  }
+  api.listen(window, "keydown", e => { if (DIRS[e.code]) { e.preventDefault(); turn(DIRS[e.code]); } });
+  onSwipe(api, c, turn);
+
+  const stop = loop(api, dt => {
+    t += dt;
+    if (state !== "play") return;
+    acc += dt;
+    while (acc >= step && state === "play") { acc -= step; tick(); }
+  }, () => {
+    ctx.fillStyle = "#06070d"; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = "rgba(34,228,255,.06)"; ctx.lineWidth = 1;
+    for (let i = 1; i < N; i++) {
+      ctx.beginPath(); ctx.moveTo(i * S, 0); ctx.lineTo(i * S, H); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, i * S); ctx.lineTo(W, i * S); ctx.stroke();
+    }
+    if (food) {
+      const p = 1 + Math.sin(t * 6) * .12;
+      ctx.shadowColor = "#ff3fa4"; ctx.shadowBlur = 18; ctx.fillStyle = "#ff3fa4";
+      ctx.beginPath(); ctx.arc(food.x * S + S / 2, food.y * S + S / 2, S * .32 * p, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.shadowColor = "#22e4ff"; ctx.shadowBlur = 14;
+    snake.forEach((s, i) => {
+      const k = 1 - i / (snake.length + 6);
+      ctx.fillStyle = i === 0 ? "#bdf7ff" : `rgba(34,228,255,${.35 + .65 * k})`;
+      const pad = i === 0 ? 1.5 : 3;
+      ctx.beginPath(); ctx.roundRect(s.x * S + pad, s.y * S + pad, S - pad * 2, S - pad * 2, 5); ctx.fill();
+    });
+    ctx.shadowBlur = 0;
+    if (state === "ready") {
+      ctx.fillStyle = "rgba(6,7,13,.55)"; ctx.fillRect(0, 0, W, H);
+      centerText(ctx, W, H / 2 - 16, "NEON SNAKE", 34, "#22e4ff");
+      centerText(ctx, W, H / 2 + 24, "Arrow keys / WASD / swipe to start", 15, "#c7c9df", "500");
+    }
+  });
+  reset();
+  return { restart: reset, destroy: stop };
+}
+
+/* =========================================================
+   GAME 2: CYBER BRICK BREAKER
+   ========================================================= */
+function cyberBricks(root, api) {
+  const { c, ctx, W, H, toLocal } = makeCanvas(root, 640, 480);
+  const COLS = 10, ROWS = 6, PAD = 24, GAP = 6, TOP = 60;
+  const BW = (W - PAD * 2 - GAP * (COLS - 1)) / COLS, BH = 18;
+  const COLORS = ["#ff3fa4", "#ff6b6b", "#ffb020", "#a4ff3a", "#22e4ff", "#8b7bff"];
+  const paddle = { x: W / 2, y: H - 34, w: 96, h: 12 };
+  const ball = { x: 0, y: 0, vx: 0, vy: 0, r: 7 };
+  let bricks, lives, level, score, stuck, state, speed, parts = [], keys = { l: 0, r: 0 }, flash = 0;
+
+  function build() {
+    bricks = [];
+    for (let r = 0; r < ROWS; r++) for (let col = 0; col < COLS; col++) {
+      const hp = level >= 3 && r < 2 ? 2 : 1;
+      bricks.push({ x: PAD + col * (BW + GAP), y: TOP + r * (BH + GAP), w: BW, h: BH, r, hp, alive: true });
+    }
+  }
+  function reset() {
+    lives = 3; level = 1; score = 0; state = "play"; speed = 380;
+    paddle.x = W / 2; build(); stuck = true; parts = [];
+    api.setScore(0);
+  }
+  function launch() {
+    if (!stuck || state !== "play" || api.paused()) return;
+    stuck = false;
+    const a = (Math.random() * .6 - .3);
+    ball.vx = Math.sin(a) * speed; ball.vy = -Math.cos(a) * speed;
+    sfx.bounce();
+  }
+  api.listen(window, "keydown", e => {
+    if (e.code === "ArrowLeft" || e.code === "KeyA") { keys.l = 1; e.preventDefault(); }
+    if (e.code === "ArrowRight" || e.code === "KeyD") { keys.r = 1; e.preventDefault(); }
+    if (e.code === "Space" || e.code === "ArrowUp") { e.preventDefault(); launch(); }
+  });
+  api.listen(window, "keyup", e => {
+    if (e.code === "ArrowLeft" || e.code === "KeyA") keys.l = 0;
+    if (e.code === "ArrowRight" || e.code === "KeyD") keys.r = 0;
+  }, true);
+  api.listen(c, "pointermove", e => { paddle.x = toLocal(e).x; });
+  api.listen(c, "pointerdown", e => { paddle.x = toLocal(e).x; launch(); });
+
+  function burst(x, y, col) {
+    for (let i = 0; i < 12; i++) {
+      const a = Math.random() * Math.PI * 2, v = 60 + Math.random() * 180;
+      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: .5 + Math.random() * .3, col });
+    }
+  }
+  function step(dt) {
+    const n = Math.max(1, Math.ceil(speed * dt / 4));
+    const h = dt / n;
+    for (let i = 0; i < n && !stuck; i++) {
+      ball.x += ball.vx * h; ball.y += ball.vy * h;
+      if (ball.x < ball.r) { ball.x = ball.r; ball.vx = Math.abs(ball.vx); sfx.bounce(); }
+      if (ball.x > W - ball.r) { ball.x = W - ball.r; ball.vx = -Math.abs(ball.vx); sfx.bounce(); }
+      if (ball.y < ball.r) { ball.y = ball.r; ball.vy = Math.abs(ball.vy); sfx.bounce(); }
+      // paddle
+      const pl = paddle.x - paddle.w / 2;
+      if (ball.vy > 0 && ball.y + ball.r >= paddle.y && ball.y - ball.r <= paddle.y + paddle.h &&
+          ball.x >= pl - ball.r && ball.x <= pl + paddle.w + ball.r) {
+        const off = clamp((ball.x - paddle.x) / (paddle.w / 2), -1, 1);
+        const a = off * 1.05;
+        ball.vx = Math.sin(a) * speed; ball.vy = -Math.cos(a) * speed;
+        ball.y = paddle.y - ball.r;
+        sfx.bounce();
+      }
+      // bricks
+      for (const b of bricks) {
+        if (!b.alive) continue;
+        const cx = clamp(ball.x, b.x, b.x + b.w), cy = clamp(ball.y, b.y, b.y + b.h);
+        const dx = ball.x - cx, dy = ball.y - cy;
+        if (dx * dx + dy * dy > ball.r * ball.r) continue;
+        const ox = Math.min(ball.x + ball.r - b.x, b.x + b.w - (ball.x - ball.r));
+        const oy = Math.min(ball.y + ball.r - b.y, b.y + b.h - (ball.y - ball.r));
+        if (ox < oy) { ball.vx = ball.x < b.x + b.w / 2 ? -Math.abs(ball.vx) : Math.abs(ball.vx); }
+        else { ball.vy = ball.y < b.y + b.h / 2 ? -Math.abs(ball.vy) : Math.abs(ball.vy); }
+        b.hp--;
+        if (b.hp <= 0) {
+          b.alive = false; burst(b.x + b.w / 2, b.y + b.h / 2, COLORS[b.r]);
+          score += (ROWS - b.r) * 5 * level; api.setScore(score);
+        }
+        sfx.brick();
+        break;
+      }
+      if (ball.y - ball.r > H) {
+        lives--; flash = .35;
+        if (lives <= 0) { state = "over"; sfx.die(); api.over(score); return; }
+        sfx.life(); stuck = true;
+      }
+    }
+    if (bricks.every(b => !b.alive)) {
+      level++; speed = Math.min(380 + (level - 1) * 45, 640); build(); stuck = true; sfx.win();
+    }
+  }
+
+  const stop = loop(api, dt => {
+    if (state !== "play") return;
+    paddle.x += (keys.r - keys.l) * 560 * dt;
+    paddle.x = clamp(paddle.x, paddle.w / 2, W - paddle.w / 2);
+    if (stuck) { ball.x = paddle.x; ball.y = paddle.y - ball.r - 1; }
+    else step(dt);
+    parts.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt; p.life -= dt; });
+    parts = parts.filter(p => p.life > 0);
+    flash = Math.max(0, flash - dt);
+  }, () => {
+    ctx.fillStyle = "#06070d"; ctx.fillRect(0, 0, W, H);
+    if (flash > 0) { ctx.fillStyle = `rgba(255,63,164,${flash * .5})`; ctx.fillRect(0, 0, W, H); }
+    // HUD
+    ctx.font = "700 14px ui-monospace, Menlo, monospace"; ctx.textBaseline = "middle";
+    ctx.fillStyle = "#8b8da9"; ctx.textAlign = "left"; ctx.fillText("LEVEL " + level, PAD, 28);
+    ctx.textAlign = "right"; ctx.fillStyle = "#ff3fa4"; ctx.fillText("♥".repeat(Math.max(lives, 0)), W - PAD, 28);
+    for (const b of bricks) {
+      if (!b.alive) continue;
+      ctx.shadowColor = COLORS[b.r]; ctx.shadowBlur = 12;
+      ctx.fillStyle = COLORS[b.r]; ctx.globalAlpha = b.hp > 1 ? 1 : .85;
+      ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 4); ctx.fill();
+      if (b.hp > 1) { ctx.shadowBlur = 0; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke(); }
+    }
+    ctx.globalAlpha = 1;
+    parts.forEach(p => { ctx.shadowColor = p.col; ctx.fillStyle = p.col; ctx.globalAlpha = Math.max(0, p.life * 1.6); ctx.fillRect(p.x - 2, p.y - 2, 4, 4); });
+    ctx.globalAlpha = 1;
+    ctx.shadowColor = "#22e4ff"; ctx.shadowBlur = 16; ctx.fillStyle = "#22e4ff";
+    ctx.beginPath(); ctx.roundRect(paddle.x - paddle.w / 2, paddle.y, paddle.w, paddle.h, 6); ctx.fill();
+    ctx.shadowColor = "#fff"; ctx.fillStyle = "#fff";
+    ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowBlur = 0;
+    if (stuck && state === "play") centerText(ctx, W, H / 2 + 60, "Click / Space to launch", 16, "#c7c9df", "500");
+  });
+  reset();
+  return { restart: reset, destroy: stop };
+}
+
+/* =========================================================
+   GAME 3: ASTRO DRIFT (tap-to-thrust)
+   ========================================================= */
+function astroDrift(root, api) {
+  const { c, ctx, W, H } = makeCanvas(root, 400, 600);
+  const G = 1500, THRUST = -440, GAP = 168, GW = 64, SPEED = 170, SPACING = 230;
+  const stars = Array.from({ length: 70 }, () => ({ x: Math.random() * W, y: Math.random() * H, z: .3 + Math.random() * .9 }));
+  let ship, gates, score, state, t = 0, trail = [];
+
+  function reset() {
+    ship = { x: 110, y: H / 2, vy: 0, r: 13 };
+    gates = []; score = 0; state = "ready"; trail = [];
+    api.setScore(0);
+  }
+  function spawn(x) {
+    const top = 70 + Math.random() * (H - GAP - 140);
+    gates.push({ x, top, passed: false });
+  }
+  function flap() {
+    if (api.paused()) return;
+    if (state === "over") return;
+    if (state === "ready") { state = "play"; spawn(W + 40); }
+    ship.vy = THRUST; sfx.flap();
+  }
+  api.listen(window, "keydown", e => {
+    if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") { e.preventDefault(); if (!e.repeat) flap(); }
+  });
+  api.listen(c, "pointerdown", e => { e.preventDefault(); flap(); });
+
+  function circleRect(rx, ry, rw, rh) {
+    const cx = clamp(ship.x, rx, rx + rw), cy = clamp(ship.y, ry, ry + rh);
+    const dx = ship.x - cx, dy = ship.y - cy;
+    return dx * dx + dy * dy < ship.r * ship.r;
+  }
+  function hit(g) {
+    return circleRect(g.x, -100, GW, g.top + 100) || circleRect(g.x, g.top + GAP, GW, H);
+  }
+  function die() { state = "over"; sfx.die(); api.over(score); }
+
+  const stop = loop(api, dt => {
+    t += dt;
+    stars.forEach(s => { s.x -= SPEED * .25 * s.z * dt; if (s.x < 0) { s.x = W; s.y = Math.random() * H; } });
+    if (state === "ready") { ship.y = H / 2 + Math.sin(t * 3) * 10; return; }
+    if (state !== "play") return;
+    ship.vy += G * dt; ship.y += ship.vy * dt;
+    if (ship.y < ship.r) { ship.y = ship.r; ship.vy = 0; }
+    trail.push({ x: ship.x, y: ship.y, l: .4 }); trail.forEach(p => { p.x -= SPEED * dt; p.l -= dt; }); trail = trail.filter(p => p.l > 0);
+    gates.forEach(g => g.x -= SPEED * dt);
+    if (gates.length && gates[gates.length - 1].x < W - SPACING) spawn(W + 10);
+    gates = gates.filter(g => g.x > -GW - 10);
+    for (const g of gates) {
+      if (!g.passed && g.x + GW < ship.x - ship.r) { g.passed = true; score++; api.setScore(score); sfx.point(); }
+      if (hit(g)) { die(); return; }
+    }
+    if (ship.y + ship.r > H - 24) { ship.y = H - 24 - ship.r; die(); }
+  }, () => {
+    const grd = ctx.createLinearGradient(0, 0, 0, H);
+    grd.addColorStop(0, "#090a1a"); grd.addColorStop(1, "#140a20");
+    ctx.fillStyle = grd; ctx.fillRect(0, 0, W, H);
+    stars.forEach(s => { ctx.fillStyle = `rgba(255,255,255,${s.z * .7})`; ctx.fillRect(s.x, s.y, s.z * 2, s.z * 2); });
+    // planet
+    ctx.fillStyle = "rgba(255,176,32,.08)"; ctx.beginPath(); ctx.arc(320, 120, 70, 0, Math.PI * 2); ctx.fill();
+    // gates
+    for (const g of gates) {
+      ctx.shadowColor = "#ffb020"; ctx.shadowBlur = 16;
+      ctx.fillStyle = "#1c1426"; ctx.strokeStyle = "#ffb020"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.roundRect(g.x, -10, GW, g.top + 10, 8); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(g.x, g.top + GAP, GW, H - g.top - GAP + 10, 8); ctx.fill(); ctx.stroke();
+      ctx.shadowBlur = 0; ctx.fillStyle = "rgba(255,176,32,.25)";
+      for (let y = g.top - 30; y > 0; y -= 40) ctx.fillRect(g.x + 12, y, GW - 24, 4);
+      for (let y = g.top + GAP + 26; y < H; y += 40) ctx.fillRect(g.x + 12, y, GW - 24, 4);
+    }
+    // ground
+    ctx.fillStyle = "#1a0f24"; ctx.fillRect(0, H - 24, W, 24);
+    ctx.fillStyle = "#ff3fa4"; ctx.fillRect(0, H - 24, W, 2);
+    // trail
+    trail.forEach(p => { ctx.fillStyle = `rgba(34,228,255,${p.l})`; ctx.beginPath(); ctx.arc(p.x - 12, p.y, 4 * p.l * 2.5, 0, Math.PI * 2); ctx.fill(); });
+    // ship
+    ctx.save(); ctx.translate(ship.x, ship.y); ctx.rotate(clamp(ship.vy / 900, -.5, .8));
+    ctx.shadowColor = "#22e4ff"; ctx.shadowBlur = 18;
+    ctx.fillStyle = "#e8fbff";
+    ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(-12, -12); ctx.lineTo(-6, 0); ctx.lineTo(-12, 12); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#22e4ff"; ctx.beginPath(); ctx.arc(4, 0, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.restore(); ctx.shadowBlur = 0;
+    if (state === "play" || state === "over") centerText(ctx, W, 60, String(score), 48, "rgba(255,255,255,.9)");
+    if (state === "ready") {
+      centerText(ctx, W, H / 2 - 90, "ASTRO DRIFT", 34, "#ffb020");
+      centerText(ctx, W, H / 2 + 80, "Space / click / tap to thrust", 15, "#c7c9df", "500");
+    }
+  });
+  reset();
+  return { restart: reset, destroy: stop };
+}
+
+/* =========================================================
+   GAME 4: CORE FUSION (sliding merge puzzle)
+   ========================================================= */
+function coreFusion(root, api) {
+  const wrap = document.createElement("div"); wrap.className = "mg";
+  wrap.innerHTML = `<div class="mg-board"></div><div class="mg-toast"></div>`;
+  root.appendChild(wrap);
+  const board = wrap.querySelector(".mg-board"), toast = wrap.querySelector(".mg-toast");
+  const cells = Array.from({ length: 16 }, () => { const d = document.createElement("div"); d.className = "mg-cell"; board.appendChild(d); return d; });
+  let alive = true;
+  const PAL = { 2:"#22e4ff",4:"#3fc8ff",8:"#6b9bff",16:"#8b7bff",32:"#b56bff",64:"#e05cff",128:"#ff3fa4",256:"#ff5a7a",512:"#ff7d4a",1024:"#ffb020",2048:"#a4ff3a" };
+  let grid, score, state, won, gen = 0, fresh = new Set(), merged = new Set();
+
+  function addTile() {
+    const empty = grid.map((v, i) => v ? -1 : i).filter(i => i >= 0);
+    if (!empty.length) return;
+    const i = empty[rand(empty.length)];
+    grid[i] = Math.random() < .9 ? 2 : 4; fresh.add(i);
+  }
+  function reset() {
+    gen++; grid = Array(16).fill(0); score = 0; state = "play"; won = false; fresh.clear(); merged.clear();
+    addTile(); addTile(); toast.textContent = "Arrow keys / WASD / swipe"; api.setScore(0); render();
+  }
+  function lines(dir) {
+    const L = [];
+    for (let k = 0; k < 4; k++) {
+      let idx;
+      if (dir === "left" || dir === "right") idx = [0, 1, 2, 3].map(j => k * 4 + j);
+      else idx = [0, 1, 2, 3].map(j => j * 4 + k);
+      if (dir === "right" || dir === "down") idx.reverse();
+      L.push(idx);
+    }
+    return L;
+  }
+  function canMove() {
+    for (let i = 0; i < 16; i++) {
+      if (!grid[i]) return true;
+      if (i % 4 < 3 && grid[i] === grid[i + 1]) return true;
+      if (i < 12 && grid[i] === grid[i + 4]) return true;
+    }
+    return false;
+  }
+  function move(dir) {
+    if (state !== "play" || api.paused()) return;
+    fresh.clear(); merged.clear();
+    let changed = false, gained = 0;
+    for (const idx of lines(dir)) {
+      const vals = idx.map(i => grid[i]).filter(Boolean);
+      const out = [], mpos = [];
+      for (let i = 0; i < vals.length; i++) {
+        if (vals[i] === vals[i + 1]) { out.push(vals[i] * 2); gained += vals[i] * 2; mpos.push(out.length - 1); i++; }
+        else out.push(vals[i]);
+      }
+      while (out.length < 4) out.push(0);
+      idx.forEach((gi, j) => { if (grid[gi] !== out[j]) changed = true; grid[gi] = out[j]; });
+      mpos.forEach(j => merged.add(idx[j]));
+    }
+    if (!changed) return;
+    score += gained; api.setScore(score);
+    gained ? sfx.merge() : sfx.move();
+    addTile();
+    if (!won && grid.some(v => v >= 2048)) { won = true; sfx.win(); toast.textContent = "★ Core stabilised at 2048! Keep fusing."; }
+    render();
+    if (!canMove()) { state = "over"; const g0 = gen; setTimeout(() => { if (g0 === gen && alive) { sfx.die(); api.over(score); } }, 250); }
+  }
+  function render() {
+    cells.forEach((el, i) => {
+      const v = grid[i];
+      el.className = "mg-cell" + (fresh.has(i) ? " n" : "") + (merged.has(i) ? " m" : "");
+      el.textContent = v || "";
+      const col = PAL[v] || "#ffffff";
+      el.style.background = v ? col : "";
+      el.style.boxShadow = v ? `0 0 ${Math.min(6 + Math.log2(v) * 3, 34)}px -4px ${col}` : "";
+      el.style.fontSize = v >= 1024 ? "calc(var(--s)*.06)" : v >= 128 ? "calc(var(--s)*.072)" : "";
+    });
+  }
+  api.listen(window, "keydown", e => { if (DIRS[e.code]) { e.preventDefault(); move(DIRS[e.code]); } });
+  onSwipe(api, wrap, move);
+  reset();
+  return { restart: reset, destroy: () => { alive = false; } };
+}
+
+/* ---------- catalogue ---------- */
+const GAMES = [
+  { id: "snake", name: "Neon Snake", cat: "Arcade", color: "var(--cyan)", desc: "Eat the glowing orbs, grow longer, and don't bite your own tail.", hint: "Arrows / WASD / swipe to steer", make: neonSnake,
+    thumb: `<svg viewBox="0 0 320 200"><rect width="320" height="200" fill="#06070d"/><g stroke="rgba(34,228,255,.08)">${Array.from({length:16},(_,i)=>`<path d="M${i*20} 0V200M0 ${i*20}H320"/>`).join("")}</g><g fill="#22e4ff" style="filter:drop-shadow(0 0 6px #22e4ff)"><rect x="62" y="122" width="16" height="16" rx="4" opacity=".4"/><rect x="82" y="122" width="16" height="16" rx="4" opacity=".5"/><rect x="102" y="122" width="16" height="16" rx="4" opacity=".6"/><rect x="122" y="122" width="16" height="16" rx="4" opacity=".7"/><rect x="122" y="102" width="16" height="16" rx="4" opacity=".8"/><rect x="122" y="82" width="16" height="16" rx="4" opacity=".9"/><rect x="142" y="82" width="16" height="16" rx="4"/><rect x="162" y="82" width="16" height="16" rx="4" fill="#bdf7ff"/></g><circle cx="230" cy="90" r="8" fill="#ff3fa4" style="filter:drop-shadow(0 0 8px #ff3fa4)"/></svg>` },
+  { id: "bricks", name: "Cyber Brick Breaker", cat: "Action", color: "var(--mag)", desc: "Smash neon walls with a plasma ball. Each level hits harder.", hint: "Mouse / ← → to move · Click / Space to launch", make: cyberBricks,
+    thumb: `<svg viewBox="0 0 320 200"><rect width="320" height="200" fill="#06070d"/>${["#ff3fa4","#ffb020","#a4ff3a","#22e4ff"].map((c,r)=>Array.from({length:8},(_,i)=>(r===2&&(i===3||i===4))||(r===3&&i===5)?"":`<rect x="${20+i*36}" y="${28+r*18}" width="32" height="12" rx="3" fill="${c}" style="filter:drop-shadow(0 0 4px ${c})"/>`).join("")).join("")}<circle cx="190" cy="130" r="6" fill="#fff" style="filter:drop-shadow(0 0 6px #fff)"/><path d="M190 130 L150 172" stroke="rgba(255,255,255,.25)" stroke-dasharray="4 4"/><rect x="120" y="172" width="64" height="9" rx="4" fill="#22e4ff" style="filter:drop-shadow(0 0 6px #22e4ff)"/></svg>` },
+  { id: "astro", name: "Astro Drift", cat: "Casual", color: "var(--amber)", desc: "Thrust your tiny ship through gaps in an endless asteroid gate field.", hint: "Space / click / tap to thrust", make: astroDrift,
+    thumb: `<svg viewBox="0 0 320 200"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#090a1a"/><stop offset="1" stop-color="#140a20"/></linearGradient></defs><rect width="320" height="200" fill="url(#ag)"/>${Array.from({length:30},(_,i)=>`<rect x="${(i*53)%320}" y="${(i*37)%190}" width="2" height="2" fill="#fff" opacity="${.3+(i%5)/8}"/>`).join("")}<circle cx="260" cy="44" r="30" fill="rgba(255,176,32,.12)"/><g fill="#1c1426" stroke="#ffb020" stroke-width="3" style="filter:drop-shadow(0 0 6px #ffb020)"><rect x="170" y="-10" width="40" height="80" rx="6"/><rect x="170" y="136" width="40" height="80" rx="6"/><rect x="270" y="-10" width="40" height="40" rx="6"/><rect x="270" y="100" width="40" height="110" rx="6"/></g><rect y="186" width="320" height="14" fill="#1a0f24"/><rect y="186" width="320" height="2" fill="#ff3fa4"/><g transform="translate(100 104) rotate(-14)" style="filter:drop-shadow(0 0 8px #22e4ff)"><path d="M18 0 -12 -12 -6 0 -12 12Z" fill="#e8fbff"/><circle cx="4" r="4" fill="#22e4ff"/></g></svg>` },
+  { id: "fusion", name: "Core Fusion", cat: "Puzzle", color: "var(--lime)", desc: "Slide energy cores together to fuse them. Can you reach 2048?", hint: "Arrows / WASD / swipe to slide", make: coreFusion,
+    thumb: `<svg viewBox="0 0 320 200"><rect width="320" height="200" fill="#06070d"/><rect x="90" y="10" width="140" height="140" rx="10" fill="#0b0c15" stroke="#23253a" transform="translate(0 20)"/>${[[2,"#22e4ff"],[0],[8,"#6b9bff"],[0],[0],[16,"#8b7bff"],[64,"#e05cff"],[0],[128,"#ff3fa4"],[0],[2,"#22e4ff"],[0],[0],[4,"#3fc8ff"],[0],[2048,"#a4ff3a"]].map(([v,c],i)=>`<rect x="${96+(i%4)*33}" y="${36+Math.floor(i/4)*33}" width="29" height="29" rx="5" fill="${v?c:"#141625"}" ${v?`style="filter:drop-shadow(0 0 5px ${c})"`:""}/>${v?`<text x="${96+(i%4)*33+14.5}" y="${36+Math.floor(i/4)*33+19}" font-family="monospace" font-weight="800" font-size="${v>999?8:11}" text-anchor="middle" fill="#05050a">${v}</text>`:""}`).join("")}</svg>` }
+];
+
+/* ---------- hub ---------- */
+const grid = $("#grid"), q = $("#q"), filters = $("#filters");
+const CATS = ["All", ...new Set(GAMES.map(g => g.cat))];
+let cat = "All";
+filters.innerHTML = CATS.map(c => `<button class="chip${c === cat ? " on" : ""}" data-cat="${c}">${c}</button>`).join("");
+filters.addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  cat = b.dataset.cat;
+  filters.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === b));
+  renderGrid();
+});
+q.addEventListener("input", renderGrid);
+function renderGrid() {
+  const term = q.value.trim().toLowerCase();
+  const list = GAMES.filter(g => (cat === "All" || g.cat === cat) &&
+    (!term || (g.name + " " + g.cat + " " + g.desc).toLowerCase().includes(term)));
+  grid.innerHTML = list.length ? list.map(g => `
+    <button class="card" data-id="${g.id}" style="--c:${g.color}">
+      <div class="thumb">${g.thumb}<span class="play">▶ PLAY</span></div>
+      <div class="body">
+        <h3>${g.name}</h3>
+        <p>${g.desc}</p>
+        <div class="meta"><span class="tag">${g.cat}</span><span class="best">BEST <b>${getBest(g.id)}</b></span></div>
+      </div>
+    </button>`).join("") : `<div class="empty">No games match “${term.replace(/[<>&"]/g, "")}”</div>`;
+  const total = GAMES.reduce((s, g) => s + (getBest(g.id) ? 1 : 0), 0);
+  $("#totalBest").textContent = total ? `High scores saved for ${total}/${GAMES.length} games` : "";
+}
+grid.addEventListener("click", e => { const c = e.target.closest(".card"); if (c) openGame(c.dataset.id); });
+
+/* ---------- player ---------- */
+const player = $("#player"), gameRoot = $("#gameRoot"), msg = $("#pMsg");
+let current = null, instance = null, cleanups = [], paused = false, curScore = 0;
+
+function openGame(id) {
+  const g = GAMES.find(x => x.id === id); if (!g) return;
+  closeGame(false);
+  current = g;
+  $("#pTitle").textContent = g.name;
+  $("#pTitle").style.color = g.color;
+  $("#pHint").textContent = g.hint + "  ·  R restart  ·  F fullscreen  ·  ~ / Esc panic";
+  $("#pBest").textContent = getBest(g.id);
+  player.classList.add("open");
+  document.body.style.overflow = "hidden";
+  start();
+}
+function start() {
+  cleanups.forEach(f => f()); cleanups = [];
+  if (instance) instance.destroy();
+  gameRoot.innerHTML = ""; msg.classList.remove("show");
+  const g = current;
+  const api = {
+    paused: () => paused || msg.classList.contains("show"),
+    setScore(n) { curScore = n; $("#pScore").textContent = n; if (n > getBest(g.id)) $("#pBest").textContent = n; },
+    over(score) {
+      const prev = getBest(g.id), isNew = score > prev;
+      if (isNew) store.set(hsKey(g.id), score);
+      $("#mScore").textContent = score; $("#mBest").textContent = Math.max(prev, score);
+      $("#mNew").hidden = !isNew; $("#pBest").textContent = Math.max(prev, score);
+      msg.classList.add("show");
+      setTimeout(() => $("#mAgain").focus(), 50);
+    },
+    listen(target, type, fn, always) {
+      const h = e => { if (always || !api.paused()) fn(e); };
+      target.addEventListener(type, h, { passive: false });
+      cleanups.push(() => target.removeEventListener(type, h));
+    }
+  };
+  instance = g.make(gameRoot, api);
+}
+function saveRunning() {
+  // keep a high score reached mid-run even if the player leaves early
+  if (current && curScore > getBest(current.id)) store.set(hsKey(current.id), curScore);
+}
+function closeGame(render = true) {
+  saveRunning();
+  cleanups.forEach(f => f()); cleanups = [];
+  if (instance) { instance.destroy(); instance = null; }
+  gameRoot.innerHTML = ""; current = null; curScore = 0;
+  player.classList.remove("open"); msg.classList.remove("show");
+  document.body.style.overflow = "";
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  if (render) renderGrid();
+}
+function restart() { if (!current) return; saveRunning(); curScore = 0; start(); }
+function toggleFull() {
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  else if (player.requestFullscreen) player.requestFullscreen().catch(() => {});
+}
+const blurAfter = fn => e => { fn(e); e.currentTarget.blur(); };
+$("#pBack").addEventListener("click", blurAfter(() => closeGame()));
+$("#pRestart").addEventListener("click", blurAfter(restart));
+$("#pFull").addEventListener("click", blurAfter(toggleFull));
+$("#mAgain").addEventListener("click", blurAfter(restart));
+function syncMute() { $("#pMute").textContent = muted ? "🔇" : "🔊"; $("#muteBtn").textContent = muted ? "Sound: off" : "Sound: on"; }
+function toggleMute() { muted = !muted; store.set("arcade.muted", muted); syncMute(); }
+$("#pMute").addEventListener("click", blurAfter(toggleMute));
+$("#muteBtn").addEventListener("click", toggleMute);
+syncMute();
+
+/* ---------- tab cloak ---------- */
+const svgIcon = s => "data:image/svg+xml," + encodeURIComponent(s);
+const CLOAKS = {
+  none:   { label: "No cloak", sub: "Neon Arcade", title: "Neon Arcade",
+            icon: svgIcon(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#07070d"/><path d="M16 44V20l16 14 16-14v24" fill="none" stroke="#22e4ff" stroke-width="6" stroke-linejoin="round"/></svg>`) },
+  docs:   { label: "Google Docs", sub: "Unit 4 Study Guide - Google Docs", title: "Unit 4 Study Guide - Google Docs",
+            icon: svgIcon(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 64"><path d="M0 4a4 4 0 0 1 4-4h28l16 16v44a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4z" fill="#4285f4"/><path d="M32 0l16 16H36a4 4 0 0 1-4-4z" fill="#a1c2fa"/><path d="M10 30h28M10 38h28M10 46h20" stroke="#fff" stroke-width="4"/></svg>`) },
+  canvas: { label: "Canvas LMS", sub: "Dashboard", title: "Dashboard",
+            icon: svgIcon(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g fill="#e72429"><circle cx="32" cy="8" r="5"/><circle cx="32" cy="56" r="5"/><circle cx="8" cy="32" r="5"/><circle cx="56" cy="32" r="5"/><circle cx="15" cy="15" r="4"/><circle cx="49" cy="15" r="4"/><circle cx="15" cy="49" r="4"/><circle cx="49" cy="49" r="4"/><path d="M32 18a14 14 0 1 0 0 28 14 14 0 0 0 0-28zm0 6a8 8 0 1 1 0 16 8 8 0 0 1 0-16z"/></g></svg>`) }
+};
+let cloak = store.get("arcade.cloak", "none");
+if (!CLOAKS[cloak]) cloak = "none";
+let customTitle = store.get("arcade.cloakTitle", "");
+function setTab(title, icon) {
+  document.title = title;
+  document.querySelectorAll("link[rel~='icon']").forEach(l => l.remove());
+  const l = document.createElement("link"); l.rel = "icon"; l.href = icon;
+  document.head.appendChild(l);
+}
+function applyCloak() {
+  const c = CLOAKS[cloak];
+  setTab(customTitle || c.title, c.icon);
+  $("#cloakOpts").innerHTML = Object.entries(CLOAKS).map(([k, v]) =>
+    `<button class="opt${k === cloak ? " on" : ""}" data-k="${k}"><img src="${v.icon}" alt=""><span>${v.label}<small>${v.sub}</small></span></button>`).join("");
+}
+$("#cloakOpts").addEventListener("click", e => {
+  const b = e.target.closest(".opt"); if (!b) return;
+  cloak = b.dataset.k; store.set("arcade.cloak", cloak); applyCloak();
+});
+$("#customTitle").value = customTitle;
+$("#applyTitle").addEventListener("click", () => {
+  customTitle = $("#customTitle").value.trim(); store.set("arcade.cloakTitle", customTitle); applyCloak();
+});
+$("#customTitle").addEventListener("keydown", e => { if (e.key === "Enter") $("#applyTitle").click(); });
+$("#resetScores").addEventListener("click", () => {
+  if (!confirm("Reset all high scores?")) return;
+  GAMES.forEach(g => { try { localStorage.removeItem(hsKey(g.id)); } catch {} });
+  renderGrid();
+});
+const settings = $("#settings");
+$("#openSettings").addEventListener("click", () => settings.classList.add("open"));
+$("#closeSettings").addEventListener("click", () => settings.classList.remove("open"));
+settings.addEventListener("click", e => { if (e.target === settings) settings.classList.remove("open"); });
+applyCloak();
+
+/* ---------- panic ---------- */
+const panicEl = $("#panic");
+function togglePanic() {
+  const on = !panicEl.classList.contains("on");
+  panicEl.classList.toggle("on", on);
+  paused = on;
+  if (on) {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    setTab(CLOAKS.docs.title, CLOAKS.docs.icon);
+    if (actx && actx.state === "running") actx.suspend();
+  } else {
+    applyCloak();
+    if (actx && actx.state === "suspended") actx.resume();
+  }
+}
+
+/* ---------- global keys ---------- */
+window.addEventListener("keydown", e => {
+  const typing = e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA");
+  if (e.key === "Escape" || ((e.key === "`" || e.key === "~") && !(typing && e.target.id === "customTitle"))) {
+    e.preventDefault(); e.stopImmediatePropagation();
+    togglePanic(); return;
+  }
+  if (paused || typing) return;
+  if (current) {
+    if (e.code === "KeyR") restart();
+    if (e.code === "KeyF") toggleFull();
+    if (e.code === "Space" && document.activeElement && document.activeElement.tagName === "BUTTON" && !msg.classList.contains("show")) {
+      document.activeElement.blur();
+    }
+  }
+}, true);
+// If a fullscreen exit swallows Esc, still nothing breaks; game just continues.
+
+renderGrid();
+})();
+</script>
+</body>
 </html>
